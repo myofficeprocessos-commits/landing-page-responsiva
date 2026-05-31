@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>My Office - Sistema de Advocacia</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: linear-gradient(135deg, #F0F4FA 0%, #E8EEF6 100%);
+  color: #1A2C3E;
+  font-size: 15px;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.page { display: none; min-height: 100vh; }
+.page.on { display: block; }
+.wrap { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #F0F4FA; padding-bottom: 80px; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 99;
+  background: #FFFFFF;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.1);
+  padding: 13px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tb-back {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #E2E8F0;
+  background: transparent;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 17px;
+  color: #64748B;
+  flex-shrink: 0;
+}
+.tb-back.on { display: flex; }
+.tb-title { font-size: 16px; font-weight: 600; flex: 1; color: #1E3A5F; }
+.tb-role {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: #EFF6FF;
+  color: #2563EB;
+  font-weight: 500;
+}
+
+.bnav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(37, 99, 235, 0.1);
+  display: flex;
+  padding: 8px 0 20px;
+  z-index: 99;
+}
+.nb {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 6px 0;
+  color: #94A3B8;
+  font-size: 11px;
+  font-weight: 500;
+  border: none;
+  background: none;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.nb.on { color: #2563EB; }
+.ni { font-size: 22px; line-height: 1; }
+
+.sc { display: none; padding: 16px; animation: fadeUp .2s ease; }
+.sc.on { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.login-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: linear-gradient(135deg, #2563EB 0%, #1E3A5F 100%);
+}
+.login-box { width: 100%; max-width: 340px; }
+.llogo { font-size: 48px; text-align: center; margin-bottom: 16px; }
+.ltitle { font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 8px; color: white; }
+.lsub {
+  font-size: 14px;
+  color: rgba(255,255,255,0.8);
+  text-align: center;
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+.lerr {
+  font-size: 13px;
+  color: #FECACA;
+  text-align: center;
+  margin-top: 12px;
+  min-height: 18px;
+}
+.ltab-row {
+  display: flex;
+  background: rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 20px;
+}
+.ltab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.ltab.on {
+  background: white;
+  color: #2563EB;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  border: 1px solid rgba(37, 99, 235, 0.08);
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat {
+  background: white;
+  border-radius: 20px;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid rgba(37, 99, 235, 0.08);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.sl {
+  font-size: 12px;
+  color: #64748B;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+.sv { font-size: 32px; font-weight: 700; line-height: 1; color: #2563EB; }
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid rgba(37, 99, 235, 0.08);
+  border-radius: 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.item:active { transform: scale(0.98); }
+.av {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.av0 { background: #DBEAFE; color: #2563EB; }
+.av1 { background: #E0E7FF; color: #4F46E5; }
+.av2 { background: #EFF6FF; color: #3B82F6; }
+.av3 { background: #F0F9FF; color: #0284C7; }
+.av4 { background: #E0F2FE; color: #0EA5E9; }
+.iinfo { flex: 1; min-width: 0; }
+.iname {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #1E3A5F;
+}
+.imeta {
+  font-size: 11px;
+  color: #64748B;
+  font-family: 'DM Mono', monospace;
+}
+.badge {
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.bb { background: #DBEAFE; color: #2563EB; }
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-p { background: #2563EB; color: white; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+.btn-s { background: white; color: #1E3A5F; border: 1px solid #E2E8F0; }
+.btn-d { background: #FEE2E2; color: #DC2626; border: 1px solid #FECACA; }
+.bico {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #2563EB;
+  color: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(37,99,235,0.3);
+}
+
+.ig { margin-bottom: 16px; }
+.ig:last-child { margin-bottom: 0; }
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+input, textarea, select {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  background: #F8FAFC;
+  color: #1E3A5F;
+  outline: none;
+  transition: all 0.2s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: #2563EB;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid #E2E8F0;
+}
+.switch-row:last-child { border-bottom: none; }
+.switch-label {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+}
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #CBD5E1;
+  transition: 0.3s;
+  border-radius: 26px;
+}
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+}
+input:checked + .slider {
+  background-color: #2563EB;
+}
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.chip {
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  cursor: pointer;
+  font-family: inherit;
+  color: #64748B;
+  transition: all 0.2s;
+}
+.chip.on {
+  background: #DBEAFE;
+  border-color: #2563EB;
+  color: #2563EB;
+  font-weight: 600;
+}
+
+.tl { position: relative; }
+.tli {
+  position: relative;
+  padding-left: 26px;
+  padding-bottom: 20px;
+}
+.tli:before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 14px;
+  bottom: -4px;
+  width: 2px;
+  background: #E2E8F0;
+}
+.tli:last-child:before { display: none; }
+
+.tld {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px #E2E8F0;
+}
+.tld.verde { background: #22C55E; }
+.tld.azul { background: #3B82F6; }
+
+.tlt {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.tlb { font-size: 14px; line-height: 1.5; color: #1E3A5F; }
+.tldt {
+  font-size: 11px;
+  color: #94A3B8;
+  margin-top: 6px;
+  font-family: 'DM Mono', monospace;
+}
+
+.empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: #94A3B8;
+}
+.ei { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+.et { font-size: 14px; line-height: 1.5; }
+
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: #1E293B;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 40px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 999;
+  pointer-events: none;
+  max-width: 88vw;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.det-hdr {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(37, 99, 235, 0.08);
+}
+.ptag {
+  display: inline-block;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-top: 10px;
+  color: #64748B;
+}
+
+.cli-wrap {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+.cli-hero {
+  background: white;
+  border-radius: 24px;
+  padding: 24px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(37, 99, 235, 0.08);
+  text-align: center;
+}
+.cli-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 6px 14px;
+  background: #DBEAFE;
+  color: #2563EB;
+  border-radius: 30px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.cdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2563EB;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.and-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.and-btn {
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  cursor: pointer;
+  font-family: inherit;
+  color: #64748B;
+  transition: all 0.2s;
+}
+.and-btn.del:hover { background: #FEE2E2; color: #DC2626; }
+
+.client-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.client-btn {
+  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.client-btn.edit { background: #DBEAFE; color: #2563EB; }
+.client-btn.del { background: #FEE2E2; color: #DC2626; }
+</style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN - SEM VALORES PRÉ-PREENCHIDOS -->
+<div id="page-login" class="page on">
+<div class="login-wrap">
+  <div class="login-box">
+    <div class="llogo">⚖️</div>
+    <div class="ltitle">My Office</div>
+    <div class="lsub">Sistema para gestão de escritórios</div>
+    <div class="ltab-row">
+      <button class="ltab on" id="tab-adv" onclick="setTab('adv')">Advogado</button>
+      <button class="ltab" id="tab-cli" onclick="setTab('cli')">Cliente</button>
+    </div>
+    <div class="card" style="background: rgba(255,255,255,0.95); margin-bottom: 0;">
+      <div class="ig"><label>E-mail</label><input type="email" id="l-email" placeholder="seu@email.com"></div>
+      <div class="ig"><label>Senha</label><input type="password" id="l-senha" placeholder="••••••••"></div>
+    </div>
+    <button class="btn btn-p" onclick="fazerLogin()" style="margin-top: 20px;">Entrar</button>
+    <div class="lerr" id="l-err"></div>
+  </div>
+</div>
+</div>
+
+<!-- APP ADVOGADO -->
+<div id="page-app" class="page">
+<div class="wrap">
+  <div class="topbar">
+    <button class="tb-back" id="tb-back" onclick="voltarSc()">←</button>
+    <div class="tb-title" id="tb-title">My Office</div>
+    <span class="tb-role" id="tb-role"></span>
+    <button onclick="sair()" style="background:none;border:none;font-size:12px;color:#64748B;cursor:pointer;padding:4px 8px;">Sair</button>
+  </div>
+
+  <div class="sc on" id="sc-home">
+    <div class="stats">
+      <div class="stat"><div class="sl">👥 Clientes</div><div class="sv" id="st-n">0</div></div>
+      <div class="stat"><div class="sl">📋 Andamentos</div><div class="sv" id="st-a">0</div></div>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <span style="font-size: 12px; font-weight: 600; color: #64748B;">CLIENTES</span>
+      <button class="bico" onclick="irSc('sc-ncli')">+</button>
+    </div>
+    <div id="lista"></div>
+  </div>
+
+  <div class="sc" id="sc-det">
+    <div class="det-hdr" id="det-hdr"></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <span style="font-size: 12px; font-weight: 600; color: #64748B;">ANDAMENTOS</span>
+      <button class="bico" onclick="irSc('sc-nand')">+</button>
+    </div>
+    <div class="card"><div class="tl" id="det-tl"><div style="text-align:center;padding:40px;">Carregando...</div></div></div>
+    <div class="client-actions">
+      <button class="client-btn edit" onclick="editarClienteAtual()">✏️ Editar cliente</button>
+      <button class="client-btn del" onclick="excluirCli()">🗑 Excluir cliente</button>
+    </div>
+  </div>
+
+  <div class="sc" id="sc-nand">
+    <div class="card">
+      <div class="ig"><label>Tipo</label>
+        <select id="and-tipo">
+          <option>Despacho judicial</option><option>Audiência marcada</option>
+          <option>Decisão proferida</option><option>Documento juntado</option>
+          <option>Recurso interposto</option><option>Sentença</option><option>Outro</option>
+        </select>
+      </div>
+      <div class="ig"><label>Descrição para o cliente</label>
+        <textarea id="and-desc" placeholder="Explique de forma clara o que aconteceu no processo..."></textarea>
+      </div>
+      <div class="switch-row">
+        <div class="switch-label">📧 Notificar por E-mail</div>
+        <label class="switch">
+          <input type="checkbox" id="notificar-email" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="switch-row">
+        <div class="switch-label">💬 Notificar por WhatsApp</div>
+        <label class="switch">
+          <input type="checkbox" id="notificar-whats" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    <button class="btn btn-p" onclick="salvarAnd()">Salvar andamento</button>
+  </div>
+
+  <div class="sc" id="sc-eand">
+    <div class="card">
+      <div class="ig"><label>Tipo</label><select id="eand-tipo"><option>Despacho judicial</option><option>Audiência marcada</option><option>Decisão proferida</option><option>Documento juntado</option><option>Recurso interposto</option><option>Sentença</option><option>Outro</option></select></div>
+      <div class="ig"><label>Descrição</label><textarea id="eand-desc"></textarea></div>
+    </div>
+    <button class="btn btn-p" onclick="salvarEdicaoAnd()">Salvar alterações</button>
+  </div>
+
+  <div class="sc" id="sc-ncli">
+    <div class="card">
+      <div class="ig"><label>Nome *</label><input id="nc-nome" placeholder="Nome completo"></div>
+      <div class="ig"><label>E-mail (login do cliente)</label><input type="email" id="nc-email" placeholder="cliente@email.com"></div>
+      <div class="ig"><label>WhatsApp (com DDD)</label><input id="nc-whats" placeholder="(21) 99999-9999"></div>
+      <div class="ig"><label>Nº do processo</label><input id="nc-proc" placeholder="0000000-00.0000.0.00.0000"></div>
+      <div class="ig"><label>Senha do cliente</label><input type="password" id="nc-senha" placeholder="Mínimo 6 caracteres"></div>
+      <div class="ig"><label>Área</label>
+        <div class="chips" id="chips">
+          <span class="chip on" onclick="selChip(this)">Trabalhista</span>
+          <span class="chip" onclick="selChip(this)">Cível</span>
+          <span class="chip" onclick="selChip(this)">Família</span>
+          <span class="chip" onclick="selChip(this)">Criminal</span>
+          <span class="chip" onclick="selChip(this)">Previdenciário</span>
+          <span class="chip" onclick="selChip(this)">Tributário</span>
+        </div>
+      </div>
+      <input type="hidden" id="edit-cliente-id" value="">
+    </div>
+    <button class="btn btn-p" onclick="salvarCli()" id="btn-salvar-cliente">Cadastrar cliente</button>
+  </div>
+
+  <div class="sc" id="sc-tar">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <span style="font-size: 12px; font-weight: 600; color: #64748B;">TAREFAS</span>
+      <button class="bico" onclick="toggleFT()">+</button>
+    </div>
+    <div id="form-tar" style="display:none; margin-bottom: 12px;">
+      <div class="card">
+        <div class="ig"><label>Tarefa</label><input id="t-txt" placeholder="Ex: Protocolar recurso"></div>
+        <div class="ig"><label>Cliente (opcional)</label><select id="t-cli"><option value="">— Nenhum —</option></select></div>
+      </div>
+      <button class="btn btn-p" onclick="salvarTar()">Adicionar tarefa</button>
+    </div>
+    <div id="lista-tar"></div>
+  </div>
+
+  <div class="bnav">
+    <button class="nb on" id="nav-home" onclick="nav('home')"><span class="ni">🏠</span>Início</button>
+    <button class="nb" id="nav-tar" onclick="nav('tar')"><span class="ni">✅</span>Tarefas</button>
+  </div>
+</div>
+</div>
+
+<!-- PAINEL DO CLIENTE -->
+<div id="page-cli" class="page">
+<div class="cli-wrap">
+  <div style="text-align:center;margin-bottom:24px;">
+    <div style="font-size:48px;margin-bottom:12px;">⚖️</div>
+    <div style="font-size:22px;font-weight:700;color:#1E3A5F;" id="cli-nome">—</div>
+    <div style="font-size:13px;color:#64748B;margin-top:4px;">Acompanhamento do processo</div>
+    <button onclick="sair()" style="background:none;border:none;font-size:13px;color:#64748B;cursor:pointer;margin-top:12px;">Sair</button>
+  </div>
+  <div class="cli-hero">
+    <div class="cli-dot"><span class="cdot"></span> Em andamento</div>
+    <div style="font-size:12px;color:#64748B;margin-bottom:4px;">Processo</div>
+    <div style="font-size:15px;font-weight:600;font-family:'DM Mono',monospace;color:#1E3A5F;" id="cli-proc">—</div>
+    <div style="font-size:12px;color:#64748B;margin-top:12px;margin-bottom:4px;">Área</div>
+    <div style="font-size:15px;font-weight:600;color:#2563EB;" id="cli-area">—</div>
+  </div>
+  <div class="card">
+    <div style="margin-bottom:16px; font-size:12px; font-weight:600; color:#64748B;">HISTÓRICO DE ATUALIZAÇÕES</div>
+    <div class="tl" id="cli-tl"><div style="text-align:center;padding:40px;">Carregando...</div></div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// CONFIGURAÇÃO DO E-MAIL
+const EMAIL_CONFIG = {
+  publicKey: "nPD5Rn3MTGMDUz3TP",
+  serviceId: "service_lxbuyne",
+  templateId: "template_ggvs687"
+};
+
+emailjs.init(EMAIL_CONFIG.publicKey);
+
+// CREDENCIAIS DO ADMIN (NÃO FICAM VISÍVEIS NOS CAMPOS)
+const ADMIN_EMAIL = "admin@escritorio.com";
+const ADMIN_SENHA = "123456";
+
+// ESTA É A ÚNICA CONTA ADMIN DO SISTEMA
+// OS CLIENTES NUNCA VERÃO ESTES DADOS
+
+let clientes = [];
+let andamentos = [];
+let tarefas = [];
+let usuarioAtual = null;
+let cliAtual = null;
+let andAtual = null;
+let scAnt = null;
+
+function carregarDados() {
+  const saved = localStorage.getItem('escritorio_dados');
+  if (saved) {
+    const dados = JSON.parse(saved);
+    clientes = dados.clientes || [];
+    andamentos = dados.andamentos || [];
+    tarefas = dados.tarefas || [];
+  }
+}
+
+function salvarDados() {
+  localStorage.setItem('escritorio_dados', JSON.stringify({
+    clientes: clientes,
+    andamentos: andamentos,
+    tarefas: tarefas
+  }));
+}
+
+carregarDados();
+
+// CRIAR ADMIN SE NÃO EXISTIR
+if (clientes.length === 0 && andamentos.length === 0 && tarefas.length === 0) {
+  // Primeira execução - tudo vazio, normal
+  console.log("Sistema pronto para uso");
+}
+
+let loginTab = 'adv';
+
+function setTab(t) {
+  loginTab = t;
+  document.getElementById('tab-adv').classList.toggle('on', t === 'adv');
+  document.getElementById('tab-cli').classList.toggle('on', t === 'cli');
+  document.getElementById('login-sub').textContent = t === 'adv' ? 'Acesso do advogado' : 'Acesso do cliente';
+}
+
+function fazerLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const senha = document.getElementById('l-senha').value;
+  const err = document.getElementById('l-err');
+
+  if (!email || !senha) { err.textContent = 'Preencha e-mail e senha.'; return; }
+
+  if (loginTab === 'adv') {
+    // Verifica se é o admin
+    if (email === ADMIN_EMAIL && senha === ADMIN_SENHA) {
+      usuarioAtual = { email, nome: 'Administrador', tipo: 'admin' };
+      document.getElementById('page-login').classList.remove('on');
+      document.getElementById('page-app').classList.add('on');
+      document.getElementById('tb-role').textContent = 'Admin';
+      atualizarTudo();
+      err.textContent = '';
+    } else {
+      err.textContent = 'E-mail ou senha incorretos.';
+    }
+  } else {
+    // Login do cliente - verifica na lista de clientes
+    const cliente = clientes.find(c => c.email === email && c.senha === senha);
+    if (cliente) {
+      usuarioAtual = { email, nome: cliente.nome, tipo: 'cliente', id: cliente.id };
+      document.getElementById('page-login').classList.remove('on');
+      document.getElementById('page-cli').classList.add('on');
+      carregarPainelCliente();
+      err.textContent = '';
+    } else {
+      err.textContent = 'E-mail ou senha incorretos.';
+    }
+  }
+}
+
+function sair() {
+  usuarioAtual = null;
+  document.getElementById('page-app').classList.remove('on');
+  document.getElementById('page-cli').classList.remove('on');
+  document.getElementById('page-login').classList.add('on');
+  document.getElementById('l-email').value = '';
+  document.getElementById('l-senha').value = '';
+}
+
+function atualizarTudo() {
+  document.getElementById('st-n').textContent = clientes.length;
+  document.getElementById('st-a').textContent = andamentos.length;
+  renderHome();
+  renderSelTar();
+  renderTar();
+}
+
+function renderHome() {
+  const el = document.getElementById('lista');
+  if (!clientes.length) {
+    el.innerHTML = `<div class="empty"><div class="ei">👥</div><div class="et">Nenhum cliente ainda.<br>Toque no + para cadastrar.</div></div>`;
+    return;
+  }
+  const cores = ['av0', 'av1', 'av2', 'av3', 'av4'];
+  el.innerHTML = clientes.map((c, i) => {
+    const ini = c.nome.split(' ').slice(0,2).map(p => p[0]?.toUpperCase() || '').join('');
+    const qtdAnd = andamentos.filter(a => a.clienteId === c.id).length;
+    return `<div class="item" onclick="abrirCli('${c.id}')">
+      <div class="av ${cores[i % cores.length]}">${ini}</div>
+      <div class="iinfo">
+        <div class="iname">${c.nome}</div>
+        <div class="imeta">${c.numero_processo || 'Sem nº'} • ${qtdAnd} andamento(s)</div>
+      </div>
+      <span class="badge bb">${c.area || '—'}</span>
+    </div>`;
+  }).join('');
+}
+
+function abrirCli(id) {
+  cliAtual = clientes.find(c => c.id === id);
+  if (!cliAtual) return;
+  const i = clientes.indexOf(cliAtual);
+  const cores = ['av0', 'av1', 'av2', 'av3', 'av4'];
+  const ini = cliAtual.nome.split(' ').slice(0,2).map(p => p[0]?.toUpperCase() || '').join('');
+  document.getElementById('det-hdr').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="av ${cores[i % cores.length]}" style="width:56px;height:56px;font-size:18px;">${ini}</div>
+      <div>
+        <div style="font-size:18px;font-weight:700;color:#1E3A5F;">${cliAtual.nome}</div>
+        <div style="font-size:13px;color:#64748B;">${cliAtual.email || 'Sem e-mail'}</div>
+        <div style="font-size:12px;color:#2563EB;margin-top:4px;">📞 ${cliAtual.whatsapp || 'WhatsApp não informado'}</div>
+      </div>
+    </div>
+    <div style="margin-top: 14px;">
+      <span class="badge bb">${cliAtual.area || '—'}</span>
+      <span class="ptag">📋 ${cliAtual.numero_processo || 'Sem nº'}</span>
+    </div>`;
+  document.getElementById('tb-title').textContent = cliAtual.nome;
+  irSc('sc-det');
+  carregarAndamentos();
+}
+
+function carregarAndamentos() {
+  const tl = document.getElementById('det-tl');
+  const ands = andamentos.filter(a => a.clienteId === cliAtual.id).sort((a,b) => new Date(b.data) - new Date(a.data));
+  if (!ands.length) {
+    tl.innerHTML = `<div class="empty"><div class="ei">📋</div><div class="et">Nenhum andamento ainda.<br>Toque no + para adicionar.</div></div>`;
+    return;
+  }
+  const agora = Date.now();
+  tl.innerHTML = ands.map((a, i) => {
+    const dt = new Date(a.data);
+    const novo = i === 0 && (agora - dt.getTime()) < 7*86400000;
+    return `<div class="tli">
+      <div class="tld ${novo ? 'verde' : 'azul'}"></div>
+      <div class="tlt">${a.tipo}</div>
+      <div class="tlb">${a.descricao}</div>
+      <div class="tldt">${dt.toLocaleDateString('pt-BR')} às ${dt.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="and-actions">
+        <button class="and-btn" onclick="editarAnd('${a.id}')">✏️ Editar</button>
+        <button class="and-btn del" onclick="excluirAnd('${a.id}')">🗑 Excluir</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function editarAnd(id) {
+  andAtual = andamentos.find(a => a.id === id);
+  if (!andAtual) return;
+  document.getElementById('eand-tipo').value = andAtual.tipo;
+  document.getElementById('eand-desc').value = andAtual.descricao;
+  irSc('sc-eand');
+  document.getElementById('tb-title').textContent = 'Editar andamento';
+}
+
+function salvarEdicaoAnd() {
+  const desc = document.getElementById('eand-desc').value.trim();
+  if (!desc) { toast('Preencha a descrição.'); return; }
+  andAtual.tipo = document.getElementById('eand-tipo').value;
+  andAtual.descricao = desc;
+  salvarDados();
+  toast('✅ Andamento atualizado!');
+  irSc('sc-det');
+  carregarAndamentos();
+}
+
+function excluirAnd(id) {
+  if (!confirm('Excluir este andamento?')) return;
+  andamentos = andamentos.filter(a => a.id !== id);
+  salvarDados();
+  toast('Andamento excluído.');
+  carregarAndamentos();
+  document.getElementById('st-a').textContent = andamentos.length;
+}
+
+function excluirCli() {
+  if (!confirm(`Excluir ${cliAtual.nome}? Todos os andamentos serão apagados.`)) return;
+  clientes = clientes.filter(c => c.id !== cliAtual.id);
+  andamentos = andamentos.filter(a => a.clienteId !== cliAtual.id);
+  salvarDados();
+  renderHome();
+  voltarSc();
+  toast('Cliente excluído.');
+}
+
+function editarClienteAtual() {
+  document.getElementById('edit-cliente-id').value = cliAtual.id;
+  document.getElementById('nc-nome').value = cliAtual.nome;
+  document.getElementById('nc-email').value = cliAtual.email;
+  document.getElementById('nc-whats').value = cliAtual.whatsapp || '';
+  document.getElementById('nc-proc').value = cliAtual.numero_processo || '';
+  document.getElementById('nc-senha').value = cliAtual.senha || '';
+  
+  document.querySelectorAll('#chips .chip').forEach(chip => {
+    chip.classList.toggle('on', chip.textContent === cliAtual.area);
+  });
+  
+  document.getElementById('btn-salvar-cliente').textContent = 'Salvar alterações';
+  irSc('sc-ncli');
+  document.getElementById('tb-title').textContent = 'Editar cliente';
+}
+
+function selChip(el) {
+  document.querySelectorAll('#chips .chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function salvarCli() {
+  const nome = document.getElementById('nc-nome').value.trim();
+  const email = document.getElementById('nc-email').value.trim();
+  const senha = document.getElementById('nc-senha').value;
+  const editId = document.getElementById('edit-cliente-id').value;
+  
+  if (!nome) { toast('Nome é obrigatório.'); return; }
+  if (!email) { toast('E-mail é obrigatório.'); return; }
+  if (!editId && (!senha || senha.length < 6)) { toast('Senha precisa ter no mínimo 6 caracteres.'); return; }
+  
+  const area = document.querySelector('#chips .chip.on')?.textContent || 'Trabalhista';
+  const novoCliente = {
+    id: editId || Date.now().toString(),
+    nome, email,
+    senha: senha || (editId ? clientes.find(c => c.id === editId)?.senha : ''),
+    whatsapp: document.getElementById('nc-whats').value,
+    numero_processo: document.getElementById('nc-proc').value,
+    area
+  };
+  
+  if (editId) {
+    const index = clientes.findIndex(c => c.id === editId);
+    if (index !== -1) clientes[index] = novoCliente;
+    toast('✅ Cliente atualizado!');
+  } else {
+    clientes.push(novoCliente);
+    toast('✅ Cliente cadastrado!');
+  }
+  
+  salvarDados();
+  
+  document.getElementById('nc-nome').value = '';
+  document.getElementById('nc-email').value = '';
+  document.getElementById('nc-whats').value = '';
+  document.getElementById('nc-proc').value = '';
+  document.getElementById('nc-senha').value = '';
+  document.getElementById('edit-cliente-id').value = '';
+  document.getElementById('btn-salvar-cliente').textContent = 'Cadastrar cliente';
+  
+  renderHome();
+  renderSelTar();
+  irSc('sc-home');
+}
+
+async function enviarEmailNotificacao(cliente, andamento) {
+  try {
+    await emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.templateId, {
+      to_email: cliente.email,
+      cliente_nome: cliente.nome,
+      andamento_texto: andamento.descricao,
+      numero_processo: cliente.numero_processo || 'não informado',
+      link_site: window.location.href,
+      data: new Date().toLocaleDateString('pt-BR')
+    });
+    return true;
+  } catch(e) {
+    console.error('Erro no email:', e);
+    return false;
+  }
+}
+
+function enviarWhatsApp(cliente, andamento) {
+  const msg = `🏛️ *MY OFFICE - ATUALIZAÇÃO DO SEU PROCESSO*\n\nOlá *${cliente.nome}*, tudo bem?\n\n📌 *${andamento.tipo}*\n${andamento.descricao}\n\nProcesso: ${cliente.numero_processo || 'não informado'}\n\n🔗 Acesse: ${window.location.href}\n\nAtenciosamente,\nMy Office`;
+  let telefone = cliente.whatsapp || '';
+  telefone = telefone.replace(/\D/g, '');
+  if (!telefone.startsWith('55')) telefone = '55' + telefone;
+  if (telefone.length >= 12) {
+    window.open(`https://wa.me/${telefone}?text=${encodeURIComponent(msg)}`, '_blank');
+  } else {
+    navigator.clipboard.writeText(msg);
+    toast('📋 Texto do WhatsApp copiado! Cole no celular do cliente.');
+  }
+}
+
+async function salvarAnd() {
+  const desc = document.getElementById('and-desc').value.trim();
+  if (!desc) { toast('Preencha a descrição.'); return; }
+  
+  const notificarEmail = document.getElementById('notificar-email').checked;
+  const notificarWhats = document.getElementById('notificar-whats').checked;
+  
+  const novo = {
+    id: Date.now().toString(),
+    clienteId: cliAtual.id,
+    tipo: document.getElementById('and-tipo').value,
+    descricao: desc,
+    data: new Date().toISOString()
+  };
+  
+  andamentos.push(novo);
+  salvarDados();
+  document.getElementById('and-desc').value = '';
+  
+  if (notificarEmail && cliAtual.email) {
+    const enviado = await enviarEmailNotificacao(cliAtual, novo);
+    if (enviado) toast(`📧 E-mail enviado para ${cliAtual.email}`);
+    else toast('⚠️ Erro ao enviar e-mail');
+  }
+  
+  if (notificarWhats) {
+    enviarWhatsApp(cliAtual, novo);
+  }
+  
+  toast('✅ Andamento salvo!');
+  voltarSc();
+  carregarAndamentos();
+  document.getElementById('st-a').textContent = andamentos.length;
+}
+
+function toggleFT() {
+  const f = document.getElementById('form-tar');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+function renderSelTar() {
+  const s = document.getElementById('t-cli');
+  s.innerHTML = '<option value="">— Nenhum —</option>' + clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+}
+
+function salvarTar() {
+  const txt = document.getElementById('t-txt').value.trim();
+  if (!txt) { toast('Escreva a tarefa.'); return; }
+  tarefas.push({
+    id: Date.now().toString(),
+    texto: txt,
+    clienteId: document.getElementById('t-cli').value || null,
+    feita: false,
+    criadoEm: new Date().toISOString()
+  });
+  salvarDados();
+  document.getElementById('t-txt').value = '';
+  document.getElementById('form-tar').style.display = 'none';
+  renderTar();
+  toast('✅ Tarefa adicionada!');
+}
+
+function renderTar() {
+  const el = document.getElementById('lista-tar');
+  if (!tarefas.length) {
+    el.innerHTML = `<div class="empty"><div class="ei">✅</div><div class="et">Nenhuma tarefa.<br>Toque no + para criar.</div></div>`;
+    return;
+  }
+  el.innerHTML = tarefas.map(t => {
+    const cliente = clientes.find(c => c.id === t.clienteId);
+    return `<div class="item" onclick="toggleTar('${t.id}')" style="${t.feita ? 'opacity:.5;' : ''}">
+      <div style="font-size:22px;">${t.feita ? '☑️' : '⬜'}</div>
+      <div class="iinfo">
+        <div class="iname" style="${t.feita ? 'text-decoration:line-through;' : ''}">${t.texto}</div>
+        ${cliente ? `<div class="imeta">Cliente: ${cliente.nome}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTar(id) {
+  const t = tarefas.find(t => t.id === id);
+  if (t) { t.feita = !t.feita; salvarDados(); renderTar(); }
+}
+
+function carregarPainelCliente() {
+  const cliente = clientes.find(c => c.email === usuarioAtual.email);
+  if (!cliente) {
+    document.getElementById('cli-nome').textContent = 'Acesso não encontrado';
+    document.getElementById('cli-tl').innerHTML = `<div class="empty"><div class="ei">🔒</div><div class="et">Processo não encontrado.<br>Entre em contato com seu advogado.</div></div>`;
+    return;
+  }
+  document.getElementById('cli-nome').textContent = cliente.nome;
+  document.getElementById('cli-proc').textContent = cliente.numero_processo || 'Não informado';
+  document.getElementById('cli-area').textContent = cliente.area || '—';
+  
+  const ands = andamentos.filter(a => a.clienteId === cliente.id).sort((a,b) => new Date(b.data) - new Date(a.data));
+  const tl = document.getElementById('cli-tl');
+  
+  if (!ands.length) {
+    tl.innerHTML = `<div class="empty"><div class="ei">📋</div><div class="et">Nenhum andamento ainda.</div></div>`;
+    return;
+  }
+  
+  const agora = Date.now();
+  const dataMaisRecente = ands.length > 0 ? new Date(ands[0].data).getTime() : 0;
+  const isUltimoNovo = (agora - dataMaisRecente) < 7 * 86400000;
+  
+  tl.innerHTML = ands.map((a, index) => {
+    const dt = new Date(a.data);
+    const isNovo = index === 0 && isUltimoNovo;
+    const corPonto = isNovo ? 'verde' : 'azul';
+    
+    return `<div class="tli">
+      <div class="tld ${corPonto}"></div>
+      <div class="tlt">${a.tipo}</div>
+      <div class="tlb">${a.descricao}</div>
+      <div class="tldt">${dt.toLocaleDateString('pt-BR')} às ${dt.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`;
+  }).join('');
+}
+
+function irSc(id) {
+  scAnt = document.querySelector('.sc.on')?.id;
+  document.querySelectorAll('.sc').forEach(s => s.classList.remove('on'));
+  document.getElementById(id)?.classList.add('on');
+  const back = ['sc-det', 'sc-nand', 'sc-ncli', 'sc-eand'].includes(id);
+  document.getElementById('tb-back').classList.toggle('on', back);
+}
+
+function voltarSc() {
+  if (scAnt) irSc(scAnt);
+  else irSc('sc-home');
+  document.getElementById('tb-back').classList.remove('on');
+}
+
+function nav(aba) {
+  document.querySelectorAll('.nb').forEach(n => n.classList.remove('on'));
+  document.getElementById('nav-' + aba).classList.add('on');
+  irSc(aba === 'home' ? 'sc-home' : 'sc-tar');
+  document.getElementById('tb-title').textContent = aba === 'home' ? 'My Office' : 'Tarefas';
+  if (aba === 'tar') renderTar();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 3000);
+}
+</script>
+</body>
+</html>
